@@ -1,0 +1,174 @@
+openapi: 3.0.3
+info:
+  title: OpsPulse Service Monitoring & Incident API
+  version: 1.0.0
+  description: >
+    Đặc tả API chuẩn hóa cho hệ thống giám sát dịch vụ, quản lý sự cố SLA và phân tích log AI có kiểm soát.
+    Phiên bản Frontend V1 chạy độc lập qua OOP Service Layer và đồng bộ với hợp đồng dữ liệu dưới đây.
+servers:
+  - url: https://api.opspulse.example.vn/api/v1
+    description: Target Production REST API contract
+paths:
+  /services/health:
+    get:
+      summary: Lấy danh sách trạng thái cụm dịch vụ theo địa bàn
+      parameters:
+        - name: region
+          in: query
+          schema:
+            type: string
+            enum: [HN-DD, HN-CG, HN-TL, HN-HM]
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [HEALTHY, DEGRADED, CRITICAL]
+      responses:
+        '200':
+          description: Danh sách telemetry các dịch vụ
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ServiceNode'
+  /incidents:
+    get:
+      summary: Lấy danh sách ticket sự cố đã sắp xếp theo độ khẩn cấp SLA
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/IncidentTicket'
+    post:
+      summary: Khởi tạo ticket sự cố mới
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateIncidentRequest'
+      responses:
+        '201':
+          description: Tạo ticket thành công và khởi tạo hạn SLA
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IncidentTicket'
+        '400':
+          description: Lỗi validation đầu vào
+  /incidents/{incidentId}/verified-report:
+    patch:
+      summary: Gắn báo cáo nguyên nhân đã được kỹ sư kiểm chứng vào ticket
+      parameters:
+        - name: incidentId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VerifiedAiReportRequest'
+      responses:
+        '200':
+          description: Cập nhật báo cáo thành công
+  /ai-triage/analyze:
+    post:
+      summary: Phân tích log đã qua bước ẩn danh PII/Secret và kiểm tra Prompt Injection
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [sanitizedLog, context]
+              properties:
+                sanitizedLog:
+                  type: string
+                context:
+                  type: object
+                  properties:
+                    serviceName:
+                      type: string
+                    region:
+                      type: string
+                    priority:
+                      type: string
+                      enum: [P1, P2, P3]
+      responses:
+        '200':
+          description: Bản nháp phân tích (chưa có hiệu lực cho tới khi kỹ sư xác nhận)
+        '422':
+          description: Phát hiện dữ liệu nhạy cảm chưa ẩn danh hoặc dấu hiệu Prompt Injection
+components:
+  schemas:
+    ServiceNode:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        region:
+          type: string
+        uptimePercent:
+          type: number
+        latencyMs:
+          type: integer
+        errorRatePercent:
+          type: number
+        status:
+          type: string
+          enum: [HEALTHY, DEGRADED, CRITICAL]
+    CreateIncidentRequest:
+      type: object
+      required: [title, serviceId, priority, assignee, description]
+      properties:
+        title:
+          type: string
+          minLength: 5
+        serviceId:
+          type: string
+        priority:
+          type: string
+          enum: [P1, P2, P3]
+        assignee:
+          type: string
+        description:
+          type: string
+          minLength: 10
+    IncidentTicket:
+      allOf:
+        - $ref: '#/components/schemas/CreateIncidentRequest'
+        - type: object
+          properties:
+            id:
+              type: string
+            status:
+              type: string
+              enum: [OPEN, IN_PROGRESS, RESOLVED]
+            createdAt:
+              type: string
+              format: date-time
+            slaDeadline:
+              type: string
+              format: date-time
+            aiVerifiedBy:
+              type: string
+    VerifiedAiReportRequest:
+      type: object
+      required: [verifiedRootCause, remediationPlan, verifiedBy]
+      properties:
+        verifiedRootCause:
+          type: string
+        remediationPlan:
+          type: string
+        verifiedBy:
+          type: string
