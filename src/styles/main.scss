@@ -1,0 +1,240 @@
+// Bootstrap 5 customization tokens — restrained telecom operations ledger
+$primary: #0b57d0;
+$success: #15803d;
+$warning: #b45309;
+$danger: #b91c1c;
+$info: #1d4ed8;
+$dark: #0f1e36;
+$light: #f4f6f9;
+
+$body-bg: #f4f6f9;
+$body-color: #111827;
+$border-color: #d8e0eb;
+
+$font-family-sans-serif: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+$font-family-monospace: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+$border-radius: 0.375rem;
+$border-radius-sm: 0.25rem;
+$border-radius-lg: 0.5rem;
+
+$table-cell-padding-y: 0.625rem;
+$table-cell-padding-x: 0.75rem;
+$table-border-color: #e2e8f0;
+
+@import 'bootstrap/scss/bootstrap';
+
+:root {
+  --ops-rail-bg: #0f1e36;
+  --ops-rail-surface: #172a4a;
+  --ops-rail-border: #243b61;
+  --ops-rail-text: #d7e2f2;
+  --ops-rail-muted: #93a6c4;
+  --ops-surface: #ffffff;
+  --ops-surface-subtle: #f8fafc;
+  --ops-border: #d8e0eb;
+  --ops-text: #111827;
+  --ops-text-secondary: #475569;
+  --ops-accent: #0b57d0;
+  --ops-healthy-bg: #ecfdf3;
+  --ops-healthy-ink: #166534;
+  --ops-degraded-bg: #fef3c7;
+  --ops-degraded-ink: #92400e;
+  --ops-critical-bg: #fee2e2;
+  --ops-critical-ink: #991b1b;
+  --ops-focus-ring: #2563eb;
+  scrollbar-color: #94a3b8 #f4f6f9;
+  text-underline-offset: 3px;
+}
+
+::selection {
+  background-color: #dbeafe;
+  color: #0f1e36;
+}
+
+html,
+body {
+  min-height: 100%;
+  background-color: var(--ops-surface-subtle);
+  color: var(--ops-text);
+  caret-color: var(--ops-accent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--ops-focus-ring);
+  outline-offset: 2px;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.mono-code {
+  font-family: $font-family-monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+// Application shell
+.ops-shell {
+  min-height: 100vh;
+  display: flex;
+  background-color: $body-bg;
+}
+
+.ops-rail {
+  width: 256px;
+  flex-shrink: 0;
+  background-color: var(--ops-rail-bg);
+  color: var(--ops-rail-text);
+  border-right: 1px solid var(--ops-rail-border);
+}
+
+.ops-rail .nav-link,
+.ops-mobile-nav .nav-link {
+  color: var(--ops-rail-text);
+  border-radius: $border-radius;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.5rem 0.75rem;
+  font-weight: 500;
+  font-size: 0.925rem;
+  transition: background-color 150ms ease, color 150ms ease;
+
+  &:hover {
+    background-color: var(--ops-rail-surface);
+    color: #ffffff;
+  }
+
+  &.active {
+    background-color: var(--ops-accent);
+    color: #ffffff;
+    font-weight: 600;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #93c5fd;
+    outline-offset: 2px;
+  }
+}
+
+.form-control,
+.form-select {
+  background-color: #ffffff;
+}
+
+.ops-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.ops-topbar {
+  background-color: var(--ops-surface);
+  border-bottom: 1px solid var(--ops-border);
+}
+
+.ops-panel {
+  background-color: var(--ops-surface);
+  border: 1px solid var(--ops-border);
+  border-radius: $border-radius-lg;
+}
+
+.ops-summary-strip {
+  background-color: var(--ops-surface);
+  border: 1px solid var(--ops-border);
+  border-radius: $border-radius-lg;
+  overflow: hidden;
+}
+
+.ops-summary-cell {
+  border-bottom: 1px solid var(--ops-border);
+
+  @media (min-width: 768px) {
+    border-bottom: 0;
+    border-right: 1px solid var(--ops-border);
+
+    &:last-child {
+      border-right: 0;
+    }
+  }
+
+  &:last-child {
+    border-bottom: 0;
+  }
+}
+
+.ops-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+
+  &.is-healthy {
+    background-color: var(--ops-healthy-bg);
+    color: var(--ops-healthy-ink);
+  }
+
+  &.is-degraded {
+    background-color: var(--ops-degraded-bg);
+    color: var(--ops-degraded-ink);
+  }
+
+  &.is-critical {
+    background-color: var(--ops-critical-bg);
+    color: var(--ops-critical-ink);
+  }
+
+  &.is-neutral {
+    background-color: #eef2f7;
+    color: #334155;
+  }
+}
+
+.ops-log-surface {
+  background-color: #0f172a;
+  color: #e2e8f0;
+  border: 1px solid #1e293b;
+  border-radius: $border-radius;
+  font-family: $font-family-monospace;
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.ops-redacted-token {
+  background-color: #fef3c7;
+  color: #92400e;
+  border-radius: 0.2rem;
+  padding: 0 0.25rem;
+  font-weight: 600;
+}
+
+.btn-touch {
+  min-height: 40px;
+}
+
+@media (max-width: 767.98px) {
+  .btn-touch {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
